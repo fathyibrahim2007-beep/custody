@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سجل العهدة</title>
+<meta name="claude:search" content="تطبيق بسيط لتسجيل العهدة والمصروفات. تسجل التاريخ والمبلغ والملاحظات، وكل مصروف ينخصم تلقائيا من رصيد العهدة. يعرض إجمالي العهدة والمصروف والمتبقي. شبيه بدفتر الخزنة أو العهدة النقدية.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--text:#1b1f27;--muted:#6b7280;--line:#e5e7eb;--green:#0f9d58;--red:#d93025;--blue:#1a73e8;--btn-text:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--card:#1e2128;--text:#eceef2;--muted:#9aa1ad;--line:#2d313a;--green:#34c77b;--red:#ff6b60;--blue:#6ea8fe;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161a;--card:#1e2128;--text:#eceef2;--muted:#9aa1ad;--line:#2d313a;--green:#34c77b;--red:#ff6b60;--blue:#6ea8fe;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding:16px;max-width:560px;margin-inline:auto}
+h1{font-size:20px;margin:4px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.bal{text-align:center}
+.bal small{color:var(--muted)}
+.bal .n{font-size:34px;font-weight:700;margin:2px 0 10px}
+.row{display:flex;gap:8px}
+.mini{flex:1;background:var(--bg);border-radius:10px;padding:8px;text-align:center;font-size:13px;color:var(--muted)}
+.mini b{display:block;font-size:16px;color:var(--text);margin-top:2px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;color:var(--muted);padding:9px;border-radius:8px;font-size:15px;font-family:inherit}
+.seg button.on{background:var(--card);color:var(--text);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:16px;font-family:inherit}
+.add{width:100%;margin-top:14px;padding:13px;border:0;border-radius:10px;color:var(--btn-text);font-size:16px;font-weight:700;font-family:inherit}
+.add.in{background:var(--green)}.add.out{background:var(--red)}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item .d{font-size:12px;color:var(--muted)}
+.item .t{font-size:14px;margin-top:2px;word-break:break-word}
+.amt{font-weight:700;white-space:nowrap}
+.in-c{color:var(--green)}.out-c{color:var(--red)}
+.after{font-size:11px;color:var(--muted);text-align:left}
+.del{border:0;background:none;color:var(--muted);font-size:13px;padding:6px;font-family:inherit}
+.del.sure{color:var(--red);font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:18px 0}
+h2{font-size:16px;margin:0 0 6px}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f9d58">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="العهدة">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+</head>
+<body>
+<h1>💼 سجل العهدة</h1>
+
+<div class="card bal">
+  <small>المتبقي في العهدة</small>
+  <div class="n" id="bal">0</div>
+  <div class="row">
+    <div class="mini">إجمالي العهدة<b id="tin">0</b></div>
+    <div class="mini">إجمالي المصروف<b id="tout">0</b></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="seg">
+    <button id="bOut" class="on" onclick="setType('out')">مصروف</button>
+    <button id="bIn" onclick="setType('in')">إضافة عهدة</button>
+  </div>
+  <label for="date">التاريخ</label>
+  <input type="date" id="date">
+  <label for="amount">المبلغ</label>
+  <input type="number" id="amount" inputmode="decimal" placeholder="0" min="0" step="any">
+  <label for="note">ملاحظات</label>
+  <input type="text" id="note" placeholder="مثال: بنزين، مشتريات مكتب...">
+  <div class="err" id="err"></div>
+  <button class="add out" id="addBtn" onclick="add()">تسجيل المصروف</button>
+</div>
+
+<div class="card">
+  <h2>السجل</h2>
+  <div id="list"></div>
+</div>
+
+<script>
+var type='out', items=[], pending=null;
+try{ items=JSON.parse(localStorage.getItem('custody-items')||'[]'); }catch(e){ items=[]; }
+function save(){ try{ localStorage.setItem('custody-items',JSON.stringify(items)); }catch(e){} }
+function today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmt(n){ return Number(n).toLocaleString('en-US',{maximumFractionDigits:2}); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function setType(t){
+  type=t;
+  document.getElementById('bOut').className=t==='out'?'on':'';
+  document.getElementById('bIn').className=t==='in'?'on':'';
+  var b=document.getElementById('addBtn');
+  b.className='add '+t;
+  b.textContent=t==='out'?'تسجيل المصروف':'إضافة للعهدة';
+  document.getElementById('err').textContent='';
+}
+function add(){
+  var amt=parseFloat(document.getElementById('amount').value);
+  var date=document.getElementById('date').value||today();
+  var note=document.getElementById('note').value.trim();
+  var err=document.getElementById('err');
+  if(!(amt>0)){ err.textContent='اكتب مبلغ صحيح'; return; }
+  var bal=totals().bal;
+  if(type==='out' && amt>bal){ err.textContent='تنبيه: المصروف أكبر من المتبقي، تم التسجيل والرصيد بالسالب.'; }
+  else err.textContent='';
+  items.push({id:Date.now()+Math.random(),type:type,amount:amt,date:date,note:note});
+  save();
+  document.getElementById('amount').value='';
+  document.getElementById('note').value='';
+  render();
+}
+function totals(){
+  var i=0,o=0;
+  items.forEach(function(x){ if(x.type==='in') i+=x.amount; else o+=x.amount; });
+  return {tin:i,tout:o,bal:i-o};
+}
+function del(id){
+  if(pending===id){ items=items.filter(function(x){return x.id!==id;}); pending=null; save(); }
+  else pending=id;
+  render();
+}
+function render(){
+  var t=totals();
+  var b=document.getElementById('bal');
+  b.textContent=fmt(t.bal);
+  b.style.color=t.bal<0?'var(--red)':'var(--text)';
+  document.getElementById('tin').textContent=fmt(t.tin);
+  document.getElementById('tout').textContent=fmt(t.tout);
+  var sorted=items.slice().sort(function(a,b){ return a.date===b.date ? a.id-b.id : (a.date<b.date?-1:1); });
+  var run=0, after={};
+  sorted.forEach(function(x){ run+= x.type==='in'?x.amount:-x.amount; after[x.id]=run; });
+  var list=document.getElementById('list');
+  if(!sorted.length){ list.innerHTML='<div class="empty">لا توجد حركات بعد</div>'; return; }
+  list.innerHTML=sorted.reverse().map(function(x){
+    var isIn=x.type==='in';
+    return '<div class="item"><div style="flex:1"><div class="d">'+esc(x.date)+' · '+(isIn?'عهدة':'مصروف')+'</div>'
+      +'<div class="t">'+(esc(x.note)||'—')+'</div></div>'
+      +'<div><div class="amt '+(isIn?'in-c':'out-c')+'">'+(isIn?'+':'−')+fmt(x.amount)+'</div>'
+      +'<div class="after">الرصيد '+fmt(after[x.id])+'</div></div>'
+      +'<button class="del'+(pending===x.id?' sure':'')+'" onclick="del('+x.id+')">'+(pending===x.id?'تأكيد الحذف':'حذف')+'</button></div>';
+  }).join('');
+}
+document.getElementById('date').value=today();
+render();
+if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+</script>
+</body>
+</html>
